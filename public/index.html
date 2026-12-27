@@ -16,14 +16,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-  <link rel="stylesheet" href="/css/app.css?v=1.6.2">
+  <link rel="stylesheet" href="/css/app.css?v=1.6.3">
 </head>
 <body>
+  <div id="pika-splash" class="pika-splash" aria-hidden="true">
+    <div class="splash-glow" aria-hidden="true"></div>
+    <div class="splash-wordmark">
+      <div class="splash-slots">
+        <span class="splash-slot" data-splash-slot="0"></span>
+        <span class="splash-slot" data-splash-slot="1"></span>
+        <span class="splash-slot" data-splash-slot="2"></span>
+        <span class="splash-slot" data-splash-slot="3"></span>
+      </div>
+      <span class="splash-suffix" id="splash-suffix">.CRM</span>
+    </div>
+  </div>
   <div id="app"></div>
   <div id="modal-root"></div>
   <div id="drawer-root"></div>
   <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script type="module" src="/js/splash.js?v=1.6.3"></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script type="module" src="/js/app.js?v=1.6.2"></script>
+  <script type="module" src="/js/app.js?v=1.6.3"></script>
 </body>
 </html>

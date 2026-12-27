@@ -2410,3 +2410,170 @@ table.data tbody tr:hover td { background: var(--bg-hover); }
   .rank-stats { gap: 6px; font-size: 11px; }
   .rank-pct { min-width: 38px; }
 }
+
+/* 3-second card-suit intro splash screen (PIK♠.CRM) */
+.pika-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 45%, #2D0B4A 0%, #11071C 52%, #07050A 100%);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pika-splash.is-leaving {
+  opacity: 0;
+  transform: scale(1.04);
+  pointer-events: none;
+}
+.splash-glow {
+  position: absolute;
+  width: min(520px, 90vw);
+  height: min(520px, 90vw);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.34) 0%, rgba(168, 85, 247, 0.08) 45%, transparent 72%);
+  filter: blur(20px);
+  animation: splashAura 1.8s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.pika-splash.is-complete .splash-glow {
+  transform: scale(1.22);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.48) 0%, rgba(124, 58, 237, 0.14) 48%, transparent 74%);
+  transition: transform 0.35s ease, background 0.35s ease;
+}
+.splash-wordmark {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px 24px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+}
+.splash-slots {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.splash-slot {
+  width: 58px;
+  height: 76px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 58px;
+  line-height: 1;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(168, 85, 247, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, width 0.24s ease;
+}
+.splash-slot.is-tick .splash-suit {
+  animation: splashFlip 0.08s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.splash-slot.is-locked {
+  width: 44px;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  animation: splashSnap 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.splash-slot.is-spade-lock {
+  width: 52px;
+}
+.splash-suit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  position: relative;
+  filter: drop-shadow(0 0 12px currentColor);
+}
+.splash-suit svg { width: 100%; height: 100%; display: block; }
+.splash-spade-final {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.95));
+}
+.splash-ring {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 2px solid #A855F7;
+  opacity: 0;
+  animation: splashShock 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events: none;
+}
+.splash-letter {
+  color: #FFFFFF;
+  text-shadow: 0 0 22px rgba(168, 85, 247, 0.45);
+}
+.splash-suffix {
+  font-size: 56px;
+  line-height: 1;
+  color: #FFFFFF;
+  max-width: 0;
+  opacity: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  transform: translateX(-10px);
+  text-shadow: 0 0 22px rgba(168, 85, 247, 0.35);
+  transition: max-width 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.splash-suffix.is-visible {
+  max-width: 190px;
+  opacity: 1;
+  transform: translateX(0);
+}
+.splash-wordmark.is-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.22) 50%, transparent 80%);
+  transform: translateX(-120%);
+  animation: splashSweep 0.55s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes splashAura {
+  from { transform: scale(0.92); opacity: 0.72; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+@keyframes splashFlip {
+  0% { transform: translateY(10px) scaleY(0.45); opacity: 0.35; }
+  100% { transform: translateY(0) scaleY(1); opacity: 1; }
+}
+@keyframes splashSnap {
+  0% { transform: scale(1.42) translateY(-6px); }
+  70% { transform: scale(0.94) translateY(1px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes splashShock {
+  0% { transform: scale(0.6); opacity: 0.95; }
+  100% { transform: scale(2.15); opacity: 0; }
+}
+@keyframes splashSweep {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(120%); }
+}
+
+@media (max-width: 520px) {
+  .splash-slots { gap: 4px; }
+  .splash-slot { width: 44px; height: 60px; font-size: 40px; border-radius: 10px; }
+  .splash-slot.is-locked { width: 32px; }
+  .splash-slot.is-spade-lock { width: 38px; }
+  .splash-suit { width: 30px; height: 30px; }
+  .splash-spade-final { width: 36px; height: 36px; }
+  .splash-suffix { font-size: 40px; }
+  .splash-suffix.is-visible { max-width: 140px; }
+}
