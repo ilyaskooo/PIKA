@@ -1,0 +1,15 @@
+{
+  "name": "pika-crm",
+  "version": "1.3.0",
+  "description": "PIKA.CRM — internal operational CRM for hookah staff outsourcing network",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/acceptance.test.js",
+    "seed": "node server/seed-cli.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
