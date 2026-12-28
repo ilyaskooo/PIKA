@@ -38,6 +38,9 @@ export function icon(name, size = 18) {
     plus: '<path d="M12 5v14M5 12h14"/>',
     calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
     upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+    download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    smartphone: '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
     history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/>',
     send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
   };
@@ -144,6 +147,110 @@ export function applyTheme(theme) {
     localStorage.setItem('pika_theme', next);
   } catch { /* ignore */ }
   return next;
+}
+
+export const PUBLIC_APP_URL = 'https://pika-crm-7kfg.onrender.com/';
+
+let deferredInstallPrompt = null;
+let appInstalledFlag = false;
+
+export function captureInstallPrompt() {
+  if (typeof window === 'undefined') return;
+  window.addEventListener('beforeinstallprompt', (ev) => {
+    ev.preventDefault();
+    deferredInstallPrompt = ev;
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    appInstalledFlag = true;
+  });
+}
+
+export function renderDownloadButton() {
+  const title = t('dlTitle');
+  return `<button type="button" class="theme-toggle-btn download-app-btn" data-open-download title="${esc(title)}" aria-label="${esc(title)}">${icon('download', 16)}</button>`;
+}
+
+const ANDROID_SVG = `<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.52 9.21l1.45-2.51a.45.45 0 0 0-.16-.62.45.45 0 0 0-.62.16l-1.47 2.55A9.12 9.12 0 0 0 12 7.5a9.12 9.12 0 0 0-4.72 1.29L5.81 6.24a.45.45 0 0 0-.62-.16.45.45 0 0 0-.16.62l1.45 2.51C4.3 10.42 2.81 12.63 2.5 15.2h19c-.31-2.57-1.8-4.78-3.98-5.99zM8.5 13a1 1 0 1 1 0-2 1 1 0 0 1 0 2zm7 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/><path d="M3 16.5h18v1.2a2.8 2.8 0 0 1-2.8 2.8H5.8A2.8 2.8 0 0 1 3 17.7v-1.2z" opacity=".35"/></svg>`;
+const APPLE_SVG = `<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.36 12.66c.02 2.13 1.87 2.84 1.89 2.85-.02.05-.3 1.02-.97 2.02-.59.86-1.2 1.72-2.16 1.74-.94.02-1.25-.56-2.32-.56-1.08 0-1.42.54-2.31.58-.93.03-1.64-.94-2.23-1.8-1.22-1.76-2.15-4.96-.9-7.13.62-1.08 1.73-1.76 2.94-1.78.92-.02 1.78.62 2.34.62.56 0 1.61-.76 2.71-.65.46.02 1.76.19 2.59 1.4-.07.04-1.55.9-1.53 2.71zm-1.79-5.3c.49-.6.83-1.43.74-2.26-.71.03-1.58.47-2.09 1.07-.46.53-.86 1.38-.75 2.19.8.06 1.61-.4 2.1-1z"/></svg>`;
+
+export function openDownloadModal() {
+  const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches
+    || Boolean(window.navigator.standalone);
+  const onWrongHost = typeof window !== 'undefined' && window.location.origin !== 'https://pika-crm-7kfg.onrender.com';
+
+  openModal(t('dlModalTitle'), `
+    <div class="dl-modal-stack">
+      <p class="caption" style="line-height:18px">${esc(t('dlSubtitle'))}</p>
+
+      <div class="dl-domain-box">
+        <div style="min-width:0;flex:1">
+          <span class="caption">${esc(t('dlDomainLabel'))}</span>
+          <a href="${esc(PUBLIC_APP_URL)}" target="_blank" rel="noopener noreferrer" class="dl-domain-url">${esc(PUBLIC_APP_URL)}</a>
+        </div>
+        <button type="button" class="btn secondary sm" id="dl-copy-url">${icon('copy', 14)} ${esc(t('copyPin'))}</button>
+      </div>
+
+      ${isStandalone || appInstalledFlag ? `<div class="notice" style="border-color:var(--ok-border);background:var(--ok-bg);color:var(--ok-text)">✓ ${esc(t('dlAlreadyInstalled'))}</div>` : ''}
+
+      <div class="dl-platform-grid">
+        <section class="dl-card dl-android">
+          <div class="dl-card-head">
+            <span class="dl-os-icon android">${ANDROID_SVG}</span>
+            <div>
+              <h3>Android</h3>
+              <span class="caption">${esc(t('dlAndroidSub'))}</span>
+            </div>
+          </div>
+          <button type="button" class="btn full" id="dl-android-btn">${icon('download', 16)} ${esc(t('dlAndroidBtn'))}</button>
+          <p class="caption dl-hint" id="dl-android-hint">${esc(deferredInstallPrompt ? t('dlAndroidReady') : t('dlAndroidSteps'))}</p>
+          ${onWrongHost ? `<a href="${esc(PUBLIC_APP_URL)}" target="_blank" rel="noopener noreferrer" class="inline-link" style="font-size:12px">${esc(t('dlOpenDomain'))}</a>` : ''}
+        </section>
+
+        <section class="dl-card dl-ios">
+          <div class="dl-card-head">
+            <span class="dl-os-icon ios">${APPLE_SVG}</span>
+            <div>
+              <h3>iOS (iPhone)</h3>
+              <span class="caption">${esc(t('dlIosSub'))}</span>
+            </div>
+          </div>
+          <a class="btn full" href="/download/pika-crm-ios.mobileconfig" download="PIKA-CRM-iOS.mobileconfig" id="dl-ios-profile">${icon('download', 16)} ${esc(t('dlIosBtn'))}</a>
+          <p class="caption dl-hint">${esc(t('dlIosSteps'))}</p>
+          <p class="caption dl-note">${esc(t('dlIosProfileNote'))}</p>
+        </section>
+      </div>
+    </div>
+  `, (modal) => {
+    modal.querySelector('#dl-copy-url').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(PUBLIC_APP_URL);
+        toast(t('copied'), 'ok');
+      } catch {
+        toast(PUBLIC_APP_URL, 'ok');
+      }
+    });
+
+    const androidBtn = modal.querySelector('#dl-android-btn');
+    const androidHint = modal.querySelector('#dl-android-hint');
+    androidBtn.addEventListener('click', async () => {
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            deferredInstallPrompt = null;
+            appInstalledFlag = true;
+            toast(t('dlAlreadyInstalled'), 'ok');
+            androidHint.textContent = t('dlAlreadyInstalled');
+          }
+          return;
+        } catch { /* fall through to steps */ }
+      }
+      androidHint.innerHTML = `<strong style="color:var(--text-strong)">${esc(t('dlAndroidManualTitle'))}</strong><br>${esc(t('dlAndroidSteps'))}`;
+      toast(t('dlAndroidManualToast'), 'ok');
+    });
+  });
 }
 
 export function renderThemeToggle() {

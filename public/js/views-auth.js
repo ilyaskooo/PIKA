@@ -1,6 +1,6 @@
 import { api } from './api-client.js';
 import { getLocale, renderFlagSwitch, t } from './i18n.js';
-import { brandMark, esc, icon, renderThemeToggle, toast } from './ui.js';
+import { brandMark, esc, icon, openDownloadModal, renderDownloadButton, renderThemeToggle, toast } from './ui.js';
 
 export function renderAuthScreen(root, state, { onAuthSuccess, onChangeMode, onChangeLang, onToggleTheme }) {
   const mode = state.authMode || 'landing';
@@ -128,6 +128,7 @@ export function renderAuthScreen(root, state, { onAuthSuccess, onChangeMode, onC
       <div class="auth-topbar">
         ${brandMark()}
         <div class="topbar-right">
+          ${renderDownloadButton()}
           ${renderThemeToggle()}
           ${renderFlagSwitch()}
         </div>
@@ -138,6 +139,9 @@ export function renderAuthScreen(root, state, { onAuthSuccess, onChangeMode, onC
     </div>
   `;
 
+  root.querySelectorAll('[data-open-download]').forEach((btn) => {
+    btn.addEventListener('click', () => openDownloadModal());
+  });
   root.querySelectorAll('[data-toggle-theme]').forEach((btn) => {
     btn.addEventListener('click', () => onToggleTheme && onToggleTheme());
   });

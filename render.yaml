@@ -20,3 +20,5 @@ services:
         value: "1"
       - key: PIN_SECRET_KEY
         generateValue: true
+      - key: PUBLIC_APP_URL
+        value: https://pika-crm-7kfg.onrender.com/

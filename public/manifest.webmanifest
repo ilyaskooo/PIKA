@@ -1,9 +1,12 @@
 {
+  "id": "/",
   "name": "PIKA.CRM",
   "short_name": "PIKA.CRM",
   "description": "Внутренняя операционная CRM для сети кальянных заведений",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait-primary",
   "background_color": "#09070D",
   "theme_color": "#09070D",

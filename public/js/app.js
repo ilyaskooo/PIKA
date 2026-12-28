@@ -1,6 +1,9 @@
 import { api } from './api-client.js';
 import { getLocale, renderFlagSwitch, setLocale, t } from './i18n.js';
-import { applyTheme, brandMark, esc, getTheme, icon, initials, renderThemeToggle, thumbMarkup, toast } from './ui.js';
+import {
+  applyTheme, brandMark, captureInstallPrompt, esc, getTheme, icon, initials,
+  openDownloadModal, renderDownloadButton, renderThemeToggle, thumbMarkup, toast,
+} from './ui.js';
 import { renderAuthScreen } from './views-auth.js';
 import {
   openEmployeeDrawer, renderAnalyticsPage, renderEmployees, renderOverview,
@@ -299,6 +302,7 @@ function renderShell() {
             <div class="topbar-context" id="top-context"></div>
           </div>
           <div class="topbar-right">
+            ${renderDownloadButton()}
             ${renderThemeToggle()}
             ${renderFlagSwitch()}
           </div>
@@ -317,6 +321,9 @@ function renderShell() {
   });
   root.querySelector('#menu-toggle').addEventListener('click', () => document.body.classList.toggle('nav-open'));
   root.querySelector('#sidebar-scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
+  root.querySelectorAll('[data-open-download]').forEach((b) => {
+    b.addEventListener('click', () => openDownloadModal());
+  });
   root.querySelectorAll('[data-toggle-theme]').forEach((b) => {
     b.addEventListener('click', () => app.toggleTheme());
   });
@@ -399,6 +406,10 @@ window.addEventListener('popstate', () => {
 
 (async () => {
   applyTheme(getTheme());
+  captureInstallPrompt();
+  if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  }
   document.documentElement.lang = getLocale();
   try {
     await app.refreshMe();
